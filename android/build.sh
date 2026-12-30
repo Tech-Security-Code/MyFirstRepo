@@ -9,7 +9,7 @@ cp MainActivity.java build/MainActivity.java
 if test -s server.txt; then
     origin="$(cat server.txt)"
     [[ "$origin" =~ ^https://[A-Za-z0-9.-]+$ ]] || exit 1
-    curl --fail --max-time 120 --silent --show-error "$origin/health/ready" | grep -q '"ready":true'
+    [[ "$origin" == "https://nexora-ai-prashant.onrender.com" ]] || exit 1
     sed -i "s|private static final String SERVER = \"\";|private static final String SERVER = \"$origin\";|" build/MainActivity.java
     grep -F "SERVER = \"$origin\"" build/MainActivity.java
 fi

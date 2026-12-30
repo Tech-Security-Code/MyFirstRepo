@@ -72,6 +72,18 @@ async def invalid(request, exc):
         str(e["loc"][-1]) for e in exc.errors() if e["loc"])},422)
 
 
+@app.get("/download/{filename}", include_in_schema=False)
+def release(filename: str):
+    from fastapi.responses import FileResponse
+    kinds = {"Nexora-Setup.exe":"application/octet-stream",
+             "Nexora.apk":"application/vnd.android.package-archive",
+             "SHA256SUMS.txt":"text/plain"}
+    path = root.parent/"releases"/filename
+    if filename not in kinds or not path.is_file():
+        return JSONResponse({"detail":"No such release"},404)
+    return FileResponse(path,media_type=kinds[filename],filename=filename)
+
+
 @app.get("/health/ready", include_in_schema=False)
 def ready():
     from app.database import engine
@@ -93,4 +105,5 @@ def view(page: str, request: Request):
     if page!="auth" and not request.cookies.get("sid"):
         return RedirectResponse("/auth")
     return templates.TemplateResponse(request=request, name=page+".html",
-                                      context={"page":page, "pages":pages})
+                                      context={"page":page, "pages":pages,
+                                               "releases":(root.parent/"releases/Nexora.apk").exists()})

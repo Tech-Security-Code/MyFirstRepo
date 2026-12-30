@@ -31,8 +31,9 @@ def main():
                     break
                 time.sleep(.1)
             with sync_playwright() as pw:
-                browser = pw.chromium.launch()
+                browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 page = browser.new_page()
+                page.set_default_timeout(12000)
                 errors = []
                 page.on("pageerror",lambda e:errors.append(str(e)))
                 page.on("response",lambda r:errors.append(str(r.status)+" "+r.url)
@@ -96,7 +97,7 @@ def main():
                 page.wait_for_selector(".cards strong")
                 assert page.locator("canvas").count() >= 4
                 visit("assistant")
-                page.fill("[name=question]","Today's sales")
+                page.fill("#content form:first-of-type [name=question]","Today's sales")
                 click("Ask Copilot")
                 page.locator("pre").filter(has_text="get_total_sales").wait_for()
                 visit("analytics")

@@ -17,6 +17,14 @@
 <option value="reset">Reset password</option>
 </select></label>
 <form id="auth"></form>
+{% if releases %}
+<hr>
+<p>Download Nexora AI</p>
+<div class="row"><a class="btn" href="/download/Nexora-Setup.exe">Windows x64</a>
+<a class="btn" href="/download/Nexora.apk">Android</a>
+<a href="/download/SHA256SUMS.txt">SHA-256</a></div>
+<small>Online clients · Windows installer unsigned · Android test signature</small>
+{% endif %}
 </article>
 </section>
 {% endblock %}
