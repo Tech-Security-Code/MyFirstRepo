@@ -11,6 +11,7 @@ RUN python -m scripts.assets
 
 FROM core AS checks
 COPY tests tests
+COPY pytest.ini .
 RUN python -m pytest -q --disable-warnings --tb=short && touch /passed
 
 FROM core AS web
