@@ -32,6 +32,7 @@ def change_role(uid: int, rid: int, c: Context = Depends(current, scope="functio
     c.allow("roles")
     target = c.get(User,uid)
     role = c.get(Role,rid)
+    require(target.verified and target.active, "Verify employee first", 409)
     assignment = c.query(UserRole).filter_by(user=target.id).one()
     old = c.get(Role,assignment.role)
     require(uid != c.user.id and "Super Admin" not in (old.title,role.title))
@@ -77,6 +78,7 @@ def security(action: Literal["prepare","enable","disable","deactivate","password
         u.otp = ""
     elif action=="password":
         require(len(data.new_password)>=12,"Minimum 12 characters",422)
+        c.query(ResetToken).filter_by(user=u.id).delete()
         u.password = hasher.hash(data.new_password)
     else:
         require(c.role.title!="Super Admin")
@@ -99,3 +101,31 @@ def profile(data: Profile, c: Context = Depends(current, scope="function")):
     c.user.preferences = data.model_dump()
     c.audit("Updated profile")
     return {"ok":True}
+
+
+@router.post("/approve-code/{uid}")
+def approve_code(uid: int, data: Security, c: Context = Depends(current, scope="function")):
+    c.allow("admin")
+    require(PROD and not os.getenv("SMTP_HOST"))
+    require(matches(c.user,data.password,data.otp),"Confirm your password and authenticator")
+    user = c.get(User,uid)
+    require(not user.active and not user.verified, "Account already approved", 409)
+    assignment = c.query(UserRole).filter_by(user=uid).one()
+    require(c.get(Role,assignment.role).title=="Employee")
+    code = str(secrets.randbelow(90000000)+10000000)
+    c.query(ResetToken).filter_by(user=uid,purpose="verify").delete()
+    c.add(ResetToken,user=uid,purpose="verify",digest=hasher.hash(code),
+          expires=now()+timedelta(minutes=10))
+    c.audit(f"Manual identity verification for employee #{uid}")
+    return {"code":code}
+
+
+@router.post("/recovery-code")
+def generate_recovery(data: Security, c: Context = Depends(current, scope="function")):
+    require(matches(c.user,data.password,data.otp),"Check your credentials")
+    code = "NX-"+secrets.token_urlsafe(24)
+    c.query(ResetToken).filter_by(user=c.user.id,purpose="recovery").delete()
+    c.add(ResetToken,user=c.user.id,purpose="recovery",digest=hasher.hash(code),
+          expires=now()+timedelta(days=365))
+    c.audit("Issued a new single-use recovery code")
+    return {"code":code}

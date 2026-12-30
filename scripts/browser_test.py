@@ -21,7 +21,8 @@ def main():
         Base.metadata.create_all(engine)
         password = secrets.token_urlsafe(24)
         with Session.begin() as db:
-            bootstrap(db,"Browser test","owner@example.org",password)
+            assert db.query(Base.metadata.tables["users"]).first() is None
+        os.environ["NEXORA_FIRST_RUN"] = secrets.token_urlsafe(32)
         server = uvicorn.Server(uvicorn.Config(app,host="127.0.0.1",port=8765))
         worker = threading.Thread(target=server.run,daemon=True)
         worker.start()
@@ -39,7 +40,13 @@ def main():
                 page.on("response",lambda r:errors.append(str(r.status)+" "+r.url)
                         if r.status>=400 and "/api/" in r.url else None)
                 base = os.environ["PUBLIC_ORIGIN"]
-                page.goto(base+"/auth")
+                page.goto(base+"/auth#owner="+os.environ["NEXORA_FIRST_RUN"])
+                page.fill("[name=email]","owner@example.org")
+                page.fill("[name=name]","Browser test")
+                page.fill("[name=password]",password)
+                page.click("#auth button.primary")
+                page.wait_for_selector("[name=remember]")
+                assert "owner=" not in page.url
                 page.fill("[name=email]","owner@example.org")
                 page.fill("[name=password]",password)
                 page.click("#auth button.primary")

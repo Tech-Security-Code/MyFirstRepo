@@ -33,7 +33,7 @@ limits = defaultdict(deque)
 async def guard(request: Request, call_next):
     path = request.url.path
     if path.startswith("/api/"):
-        sensitive = path.startswith(("/api/auth/","/api/security/"))
+        sensitive = path.startswith(("/api/auth/","/api/security/","/api/recovery-code","/api/approve-code/"))
         bucket = limits[(request.client.host if request.client else "unknown", sensitive)]
         clock = monotonic()
         while bucket and bucket[0] < clock - 60:

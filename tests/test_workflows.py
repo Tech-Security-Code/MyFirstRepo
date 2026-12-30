@@ -97,3 +97,27 @@ def test_security_and_profile(owner):
     assert owner.get("/api/me").json()["preferences"]["language"]=="mr"
     assert owner.post("/api/logout?all_devices=true",json={}).is_success
     assert owner.get("/api/me").status_code==401
+
+
+def test_single_use_recovery(owner):
+    from conftest import PASSWORD,login
+    code=owner.post("/api/recovery-code",json={"password":PASSWORD}).json()["code"]
+    data={"email":"owner@example.org","code":code,"password":PASSWORD+"new"}
+    assert owner.post("/api/auth/reset",json=data).is_success
+    assert owner.post("/api/auth/reset",json=data).status_code==400
+    assert owner.get("/api/me").status_code==401
+    login(owner,data["email"],data["password"])
+
+
+def test_owner_verifies_employee_without_smtp(owner,monkeypatch):
+    from conftest import PASSWORD
+    monkeypatch.delenv("SMTP_HOST",raising=False)
+    monkeypatch.setattr("app.security.accounts.PROD",True)
+    monkeypatch.setattr("app.routers.settings.PROD",True)
+    data={"email":"staff@example.org","invite":owner.invite,"password":PASSWORD,"name":"New staff"}
+    assert owner.post("/api/auth/register",json=data).is_success
+    response=owner.post("/api/approve-code/2",json={"password":PASSWORD})
+    assert response.is_success
+    data["code"]=response.json()["code"]
+    assert owner.post("/api/auth/verify",json=data).is_success
+    assert owner.post("/api/approve-code/2",json={"password":PASSWORD}).status_code==409

@@ -138,16 +138,25 @@ def auth(action: str, data: Auth, request: Request, response: Response,
         db.flush()
         role = db.query(Role).filter_by(org=org.id, title="Employee").one()
         db.add(UserRole(org=org.id, user=user.id, role=role.id))
+        if PROD and not os.getenv("SMTP_HOST"):
+            ctx = Context(db,user)
+            ctx.notify("Verification requested for employee #"+str(user.id), "admin")
+            return {"message":"Ask your owner to confirm your identity and issue a verification code from Settings → Users."}
         send_code(db, user, "verify")
         return {"message": "Verify the emailed code. Local mode uses private/development-mail."}
     if action in ("forgot", "resend"):
+        if PROD and not os.getenv("SMTP_HOST"):
+            return {"message": ("Use your saved one-time recovery code to reset your password."
+                                if action=="forgot" else "Request a verification code from your organization owner.")}
         if user:
             send_code(db, user, "reset" if action == "forgot" else "verify")
         return {"message": "If registered, check your inbox for the code."}
     require(user, "Invalid credentials", 401)
     if action in ("verify", "reset"):
-        token = db.query(ResetToken).filter_by(user=user.id, purpose=action).with_for_update().first()
-        require(token and token.expires > now() and token.attempts < 5, "Request a fresh code", 400)
+        purpose = "recovery" if action=="reset" and data.code.startswith("NX-") else action
+        token = db.query(ResetToken).filter_by(user=user.id, purpose=purpose).with_for_update().first()
+        require(token and token.expires > now() and (purpose=="recovery" or token.attempts<5),
+                "Invalid or expired code", 400)
         try:
             hasher.verify(token.digest, data.code)
         except VerificationError:
@@ -158,6 +167,7 @@ def auth(action: str, data: Auth, request: Request, response: Response,
         if action == "verify" and not user.verified:
             user.active = user.verified = True
         if action == "reset":
+            db.query(ResetToken).filter_by(user=user.id).delete()
             user.password = hasher.hash(data.password)
             db.query(UserSession).filter_by(user=user.id).delete()
         return {"message": "Complete. Sign in again."}
@@ -190,7 +200,7 @@ def auth(action: str, data: Auth, request: Request, response: Response,
 
 @router.get("/me")
 def me(c: Context = Depends(current, scope="function")):
-    result = dict(name=c.user.name, email=c.user.email, role=c.role.title,
+    result = dict(manual_verification=PROD and not os.getenv("SMTP_HOST"),name=c.user.name, email=c.user.email, role=c.role.title,
                   rights=sorted(c.rights), csrf=c.session.csrf, company=c.company,
                   preferences=c.user.preferences, today=c.today(), otp=bool(c.user.otp),
                   notifications=[dict(id=n.id, text=n.message) for n in

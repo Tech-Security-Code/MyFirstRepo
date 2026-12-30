@@ -41,6 +41,7 @@ COPY --from=desktop /out/ /srv/releases/
 COPY --from=mobile /out/ /srv/releases/
 RUN cd /srv/releases && sha256sum Nexora-Setup.exe Nexora.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
 COPY --from=checks /passed /srv/tested
+RUN python -m scripts.check_packages
 RUN useradd --create-home nexora && mkdir -p private && chown nexora private
 USER nexora
 EXPOSE 8000

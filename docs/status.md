@@ -1,6 +1,6 @@
 # Implementation and verification
 
-Source review only. No verified deployment, executable, APK, passing Python tests, browser run or dependency audit is recorded in this release. Consult the actual workflow logs before relying on any build. The JavaScript source passed a syntax parse during authoring.
+Render built and published the FastAPI site with a separate Neon PostgreSQL database. The December 2026 build ran 26 Pytest cases and a Playwright Chromium pass covering all 11 pages and selected workflows. Subsequent builds include more checks. The Windows cloud installer and Android client are packaged during Docker builds. No Windows desktop or Android device installation test, comprehensive security review or production load test has been completed. Verify deployment status and checksums before use.
 
 | Area | Supplied | Limits |
 |---|---|---|

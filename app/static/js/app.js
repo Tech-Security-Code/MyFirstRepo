@@ -58,6 +58,7 @@ function link(text,href) {
 function closeModal(){
   document.body.append($('toast'))
   modal.close()
+  modal.replaceChildren()
 }
 function openModal(title){
   closeModal()
@@ -362,6 +363,22 @@ async function cart(){
       link('Invoice PDF','/api/invoice/'+result.id),button('Done',()=>location.reload()))
   })
 }
+function issueCode(uid=null){
+  const box=openModal(uid?'Verify employee identity':'Create recovery code')
+  const form=node('form')
+  box.append(node('p',uid?'Confirm the employee’s identity before sharing a verification code.':
+    'Your previous recovery code will expire immediately.'),form)
+  input(form,'password')
+  if(me.otp)input(form,'otp')
+  submit(form,'Confirm',async data=>{
+    const result=await api(uid?'approve-code/'+uid:'recovery-code',data)
+    const target=openModal(uid?'Verification code':'Private recovery code')
+    target.append(node('p',uid?'Share privately with this employee. Valid for ten minutes.':
+      'Save this code securely. Use once within one year in Reset password.'),
+      node('pre',result.code),button('Copy',()=>navigator.clipboard.writeText(result.code)))
+
+  })
+}
 function actions(cell,r){
   const id=r.id
   const add=(title,fn)=>cell.append(button(title,fn))
@@ -404,7 +421,9 @@ function actions(cell,r){
   }
   if(r.reversed===false)change('Reverse')
   if(tab==='sessions')change('Revoke')
-  if(tab==='users')add('Role',async()=>{
+  if(tab==='users' && me.invite && me.manual_verification && !r.verified)
+    add('Verify employee',()=>issueCode(id))
+  if(tab==='users' && r.verified)add('Role',async()=>{
     const roles=await dataFor('roles')
     const box=openModal('Assign role')
     const select=input(box,'role',r.role,roles.filter(x=>x.title!=='Super Admin').map(x=>[x.id,x.title]))
@@ -486,7 +505,7 @@ function profile(){
       })
     }))
   }
-  security.append(button('Log out everywhere',()=>logout(true)))
+  security.append(button('Recovery code',()=>issueCode()),button('Log out everywhere',()=>logout(true)))
 }
 
 async function chat(){

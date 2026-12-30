@@ -3,7 +3,13 @@
 
 Intelligent Business Management & Automation System. Development release. Read [status](docs/status.md) before use with real data.
 
-## Windows quick start
+## Hosted edition
+
+[Website](https://nexora-ai-prashant.onrender.com) · [Windows x64 cloud installer](https://nexora-ai-prashant.onrender.com/download/Nexora-Setup.exe) · [Android online client](https://nexora-ai-prashant.onrender.com/download/Nexora.apk) · [Checksums](https://nexora-ai-prashant.onrender.com/download/SHA256SUMS.txt)
+
+These clients use the same online database. The Windows installer is unsigned and uses WebView2 or the system browser. The Android build uses a test certificate. Keep the private first-owner link out of the repository. After initial login save a recovery code from Settings. If email is not configured the owner can confirm a new employee’s identity in Settings → Users and issue a 10-minute code.
+
+## Windows quick start for local development
 
 Extract the source archive into a writable folder. Install 64-bit Python 3.12 with python on PATH. Open Start.cmd. First setup needs internet for PyPI and npm. No Gemini key, Node.js, SMTP credentials or external database is required for local business queries. The desktop launcher opens a private first-run form in your browser. Create your owner account there. If you close the form before saving, restart the launcher. Keep the console open during use. Restart from the same directory. The database is private/nexora.db.
 
