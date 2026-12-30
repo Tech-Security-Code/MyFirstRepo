@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ pages[page] }} · Nexora AI</title>
 <link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/vendor/bootstrap-utilities.min.css">
+<script defer src="/static/vendor/chart.umd.js"></script>
+<script defer src="/static/vendor/lucide.min.js"></script>
 <script defer src="/static/js/app.js"></script>
 </head>
-<body data-page="{{page}}">
+<body class="min-vh-100" data-page="{{page}}">
 {% if page != 'auth' %}
 <aside>
 <a class="brand" href="/dashboard"><b>∿</b> NEXORA <em>AI</em></a>
