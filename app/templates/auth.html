@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block auth %}
+<section class="welcome">
+<article>
+<div class="brand"><b>∿</b> NEXORA <em>AI</em></div>
+<h1>Manage smarter.<br>Predict better.<br><em>Grow faster.</em></h1>
+<p>Intelligent business management & automation</p>
+</article>
+<article class="panel">
+<h2>Welcome to Nexora</h2>
+<label>Account action<select id="mode">
+<option value="login">Sign in</option>
+<option value="register">Register with invitation</option>
+<option value="verify">Verify email</option>
+<option value="resend">Resend verification</option>
+<option value="forgot">Forgot password</option>
+<option value="reset">Reset password</option>
+</select></label>
+<form id="auth"></form>
+</article>
+</section>
+{% endblock %}
