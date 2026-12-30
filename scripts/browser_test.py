@@ -85,6 +85,7 @@ def main():
                 save({"name":"Journal","cost":30,"price":50,"minimum":2})
                 click("Stock ±")
                 save({"delta":10,"reason":"Opening"})
+                page.add_init_script("Object.defineProperty(window.crypto, 'randomUUID', {value: undefined});")
                 visit("sales")
                 click("＋ New order")
                 page.fill("#modal [name=qty]","2")

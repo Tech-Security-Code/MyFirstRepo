@@ -4,6 +4,10 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl un
 COPY windows windows
 RUN bash windows/cloud.sh && echo 'Windows installer assembled'
 
+FROM desktop AS installercheck
+RUN dpkg --add-architecture i386 && apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends wine wine64 wine32:i386 xvfb xauth >/tmp/wine-install.log
+RUN xvfb-run -a bash windows/verify_install.sh
+
 FROM python:3.12-slim-bookworm AS mobile
 WORKDIR /work
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends openjdk-17-jdk-headless zip openssl ca-certificates && mkdir /out
@@ -36,6 +40,7 @@ RUN apt-get install -y -qq --no-install-recommends libatomic1
 RUN python -m scripts.browser_test && echo "Browser suite passed" && touch /browser-ok
 
 FROM core AS package
+COPY --from=installercheck /verified-installer /srv/installer-tested
 COPY --from=browser /browser-ok /srv/browser-tested
 COPY --from=desktop /out/ /srv/releases/
 COPY --from=mobile /out/ /srv/releases/

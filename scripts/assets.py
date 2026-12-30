@@ -26,3 +26,11 @@ for package, (version, path) in assets.items():
         for member in tar.getnames():
             if member.lower() in ("package/license", "package/license.md", "package/license.txt"):
                 (target / (package+".LICENSE")).write_bytes(tar.extractfile(member).read())
+
+from PIL import Image, ImageDraw
+for size in (192,512):
+    art = Image.new("RGB",(1000,1000),"#5145cf")
+    pen = ImageDraw.Draw(art)
+    pen.line([(250,760),(250,240),(750,760),(750,240)],fill="white",width=120,joint="curve")
+    pen.ellipse((670,110,830,270),fill="#6de5bb")
+    art.resize((size,size),Image.Resampling.LANCZOS).save(target.parent/f"icon-{size}.png")

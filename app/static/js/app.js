@@ -20,7 +20,7 @@ const fields = {
   customers:'name phone email address notes', expenses:'category day amount notes recurring',
   income:'category day amount notes', budgets:'month amount'
 }
-const label = key => key.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
+const label = key => key.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())
 function node(tag, text, cls) {
   const n = document.createElement(tag)
   if(text!=null) n.textContent = text
@@ -323,6 +323,14 @@ function upload(path){
   if(path==='import')box.append(node('p','CSV headers: name,sku,price,cost,minimum,stock'))
   submit(f,'Upload',()=>perform(path,new FormData(f)))
 }
+function orderId(){
+  if(typeof crypto.randomUUID==='function')return crypto.randomUUID()
+  const b=crypto.getRandomValues(new Uint8Array(16))
+  b[6]=(b[6]&15)|64
+  b[8]=(b[8]&63)|128
+  const hex=Array.from(b,n=>n.toString(16).padStart(2,'0')).join('')
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')
+}
 async function cart(){
   const [products,customers]=await Promise.all([dataFor('products'),dataFor('customers')])
   const box=openModal('New order')
@@ -334,7 +342,8 @@ async function cart(){
   const discount=input(f,'discount',0)
   const paid=input(f,'paid',0)
   const method=input(f,'method','Cash',['Cash','UPI','Card'])
-  const key=crypto.randomUUID()
+  // Android WebView versions before 92 support getRandomValues but lack randomUUID.
+  const key=orderId()
   function items(){
     return Array.from(lines.children,row=>({product:Number(row.querySelector('select').value),
       qty:Number(row.querySelector('input').value)}))
@@ -356,6 +365,8 @@ async function cart(){
   add()
   f.append(button('＋ Item',add),node('p','Payments are recorded only. Collect funds separately.'))
   submit(f,'Issue invoice',async()=>{
+    if(!items().length)return toast('Add at least one product')
+    if(items().some(item=>!item.product))return toast('No stock available for this line')
     if(!confirm('Create order and deduct stock?'))return
     const result=await api('orders',{customer:Number(customer.value),items:items(),discount:discount.value,
       paid:paid.value,method:method.value,request_id:key})
