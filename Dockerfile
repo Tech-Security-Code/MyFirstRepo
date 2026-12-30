@@ -17,6 +17,15 @@ RUN python sdk.py
 COPY android android
 RUN bash android/build.sh && cp android/build/Nexora-test.apk /out/Nexora.apk && echo "Android signature verified"
 
+FROM python:3.12-slim-bookworm AS avdcheck
+WORKDIR /qa
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libpulse0 libnss3 libgl1 libx11-6 libxcomposite1 libxcursor1 libxi6 libxrandr2 libxrender1 libxtst6 libxkbcommon0 libasound2 libdbus-1-3 libvulkan1 libatomic1 ca-certificates unzip libxkbcommon-x11-0 libxcb-cursor0 libfontconfig1 libxcb-xinerama0 libxdamage1 libglu1-mesa >/tmp/packages
+COPY ci/fetch_emulator.py .
+RUN --mount=type=cache,target=/sdk,id=nexora-android-sdk python -u fetch_emulator.py
+COPY --from=mobile /out/Nexora.apk /out/Nexora.apk
+COPY ci/check_android.sh .
+RUN --mount=type=cache,target=/sdk,id=nexora-android-sdk timeout 950 bash check_android.sh
+
 FROM python:3.12-slim-bookworm AS core
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 WORKDIR /srv
@@ -40,6 +49,8 @@ RUN apt-get install -y -qq --no-install-recommends libatomic1
 RUN python -m scripts.browser_test && echo "Browser suite passed" && touch /browser-ok
 
 FROM core AS package
+COPY --from=avdcheck /verified-android /srv/android-tested
+COPY ci ci
 COPY --from=installercheck /verified-installer /srv/installer-tested
 COPY --from=browser /browser-ok /srv/browser-tested
 COPY --from=desktop /out/ /srv/releases/

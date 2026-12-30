@@ -27,7 +27,7 @@ def bundle(name,paths,binary=None):
 bundle("Windows.zip",["windows","README.md"],"Nexora-Setup.exe")
 bundle("Android.zip",["android","README.md"],"Nexora.apk")
 bundle("Website.zip",source+["setup.ps1","Start.cmd"])
-bundle("Hosting.zip",source+["android","windows","Dockerfile",".dockerignore",
+bundle("Hosting.zip",source+["ci","android","windows","Dockerfile",".dockerignore",
                              "docker-compose.yml","setup.ps1","Start.cmd",".github/workflows/nexora.yml"])
 names = ["Windows.zip","Android.zip","Website.zip","Hosting.zip"]
 with ZipFile(out/"Nexora-AI.zip","w") as z:
