@@ -1,10 +1,4 @@
-from datetime import timedelta
-import pandas as pd
-import numpy as np
-from sklearn.linear_model import Ridge
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import mean_absolute_error, mean_squared_error
+import math
 from fastapi import APIRouter
 from app.services.metrics import *
 
@@ -12,6 +6,10 @@ router = APIRouter(prefix="/api")
 
 
 def train(points, today):
+    import pandas as pd
+    import numpy as np
+    from sklearn.linear_model import Ridge
+    from sklearn.metrics import mean_absolute_error, mean_squared_error
     # Discard incomplete months and aggregate repeated transaction dates.
     frame = pd.DataFrame(points, columns=["day", "amount"])
     frame["amount"] = pd.to_numeric(frame.amount, errors="coerce")
@@ -66,11 +64,13 @@ def forecast(c, metric, product=None):
         points = [(local(c,o), float(o.subtotal-o.discount)) for o in orders.values()]
     result = train(points, c.today())
     if metric == "demand" and "next_month" in result:
-        result["restock"] = max(0, int(np.ceil(result["next_month"])) + p.minimum - p.stock)
+        result["restock"] = max(0, int(math.ceil(result["next_month"])) + p.minimum - p.stock)
     return result
 
 
 def segments(c):
+    from sklearn.cluster import KMeans
+    from sklearn.preprocessing import StandardScaler
     c.allow("customers")
     data = {}
     for o in active(c):

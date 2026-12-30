@@ -2,7 +2,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from .config import URL
 
-engine = create_engine(URL, pool_pre_ping=True)
+engine = create_engine(URL, pool_pre_ping=True, hide_parameters=True)
 Session = sessionmaker(engine, expire_on_commit=False)
 
 if engine.dialect.name == "sqlite":
