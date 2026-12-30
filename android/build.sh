@@ -5,7 +5,15 @@ sdk="${ANDROID_HOME:?Android SDK required}"
 tools="$sdk/build-tools/35.0.0"
 platform="$sdk/platforms/android-35/android.jar"
 mkdir -p build/classes build/dex
-javac --release 8 -classpath "$platform" -d build/classes MainActivity.java
+cp MainActivity.java build/MainActivity.java
+if test -s server.txt; then
+    origin="$(cat server.txt)"
+    [[ "$origin" =~ ^https://[A-Za-z0-9.-]+$ ]] || exit 1
+    curl --fail --max-time 120 --silent --show-error "$origin/health/ready" | grep -q '"ready":true'
+    sed -i "s|private static final String SERVER = \"\";|private static final String SERVER = \"$origin\";|" build/MainActivity.java
+    grep -F "SERVER = \"$origin\"" build/MainActivity.java
+fi
+javac --release 8 -classpath "$platform" -d build/classes build/MainActivity.java
 jar cf build/mobile.jar -C build/classes .
 "$tools/d8" --min-api 26 --lib "$platform" --output build/dex build/mobile.jar
 "$tools/aapt2" link -I "$platform" --manifest AndroidManifest.xml -o build/base.apk

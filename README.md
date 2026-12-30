@@ -5,9 +5,9 @@ Intelligent Business Management & Automation System. Development release. Read [
 
 ## Windows quick start
 
-Extract the source archive into a writable folder. Install 64-bit Python 3.12 with python on PATH. Open Start.cmd. First setup needs internet for PyPI and npm. No Gemini key, Node.js, SMTP credentials or external database is required for local business queries. Choose a company name, owner email and strong password at the terminal. The password prompt does not echo characters. Keep the console open during use. Restart from the same directory. The database is private/nexora.db.
+Extract the source archive into a writable folder. Install 64-bit Python 3.12 with python on PATH. Open Start.cmd. First setup needs internet for PyPI and npm. No Gemini key, Node.js, SMTP credentials or external database is required for local business queries. The desktop launcher opens a private first-run form in your browser. Create your owner account there. If you close the form before saving, restart the launcher. Keep the console open during use. Restart from the same directory. The database is private/nexora.db.
 
-A successfully built portable Windows package includes runtime/python.exe and Nexora.exe. Extract the whole folder before opening Nexora.exe. Do not run inside the ZIP. The source archive does not contain these binaries.
+The Windows build packages the runtime and application in Nexora-Setup.exe. The installer uses a per-user directory, with data stored separately under %LOCALAPPDATA%/NexoraAI/data. The installer is unsigned. Source ZIPs do not contain the installer.
 
 ## Manual setup in PowerShell
 
@@ -54,7 +54,7 @@ Tests use temporary SQLite databases. Run in a fresh process. The browser test s
 
 Copy .env.example to .env and use unique environment-specific values. For a local container run docker compose up -d --build followed by docker compose exec web python -m scripts.create_admin once migrations finish. Compose requires a version with optional env_file support. For public deployment build Dockerfile with a persistent PostgreSQL database, DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/DB, PRODUCTION=1, PUBLIC_ORIGIN set to the exact HTTPS origin and working SMTP settings. Configure TLS termination, request size limits, trusted proxies, secret storage and backups. Run migrations in one release job before scaling. Never put a SQLite database on ephemeral storage. A static site host cannot serve this Python application. No hosting account or live domain is included.
 
-Android is an HTTPS client. Build with bash android/build.sh on Linux with JDK 17, Android SDK 35, build tools 35.0.0, zip and OpenSSL. Install android/build/Nexora-test.apk only after testing and checking its signature. Enter the trusted server origin once. Clear app storage to change it. Test signing is ephemeral. Use stable protected release signing for upgrades. The Windows build script targets a Windows runner with NuGet, Python and .NET Framework.
+Android is an HTTPS client. Build with bash android/build.sh on Linux with JDK 17, Android SDK 35, build tools 35.0.0, zip and OpenSSL. Install android/build/Nexora-test.apk only after testing and checking its signature. A build with android/server.txt embeds the verified HTTPS origin. Test builds without this file prompt for the trusted server origin. Clear app storage to change it. Test signing is ephemeral. Use stable protected release signing for upgrades. The Windows build script targets a Windows runner with NuGet, Python and .NET Framework.
 
 ## Troubleshooting
 

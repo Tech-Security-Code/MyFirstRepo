@@ -118,16 +118,18 @@ function submit(form,title,callback){
     try{ await callback(values) }finally{ b.disabled=false }
   }
 }
+let ownerKey=''
 function authForm(){
   const form=$('auth'), mode=$('mode').value
-  const email=form.elements.email?.value
+  const email=form.elements.email?.value||''
   form.replaceChildren()
   input(form,'email',email)
   if(mode==='register'){
     input(form,'name')
     input(form,'invite')
   }
-  if(['login','register','reset'].includes(mode)){
+  if(mode==='owner')input(form,'name').placeholder='Company name'
+  if(['login','register','reset','owner'].includes(mode)){
     const pass=input(form,'password')
     pass.autocomplete=mode==='login'?'current-password':'new-password'
     form.append(button('Show / hide',()=>pass.type=pass.type==='password'?'text':'password'))
@@ -146,7 +148,13 @@ function authForm(){
     input(form,'remember')
   }
   submit(form,$('mode').selectedOptions[0].text,async data=>{
+    if(mode==='owner')data.code=ownerKey
     const result=await api('auth/'+mode,data)
+    if(mode==='owner'){
+      ownerKey=''
+      $('mode').querySelector('option[value=owner]').remove()
+      $('mode').disabled=false
+    }
     if(mode==='login')return location.assign('/')
     $('mode').value=({register:'verify',resend:'verify',forgot:'reset'})[mode]||'login'
     authForm()
@@ -430,7 +438,8 @@ async function records(){
   }
   exportsFor(content,tab)
   table(content,rows.filter(r=>{
-    const day=r.day||(['orders','payments','refunds','movements'].includes(tab)?r.created.slice(0,10):null)
+    const day=r.day||(['orders','payments','refunds','movements'].includes(tab)?
+      new Intl.DateTimeFormat('sv-SE',{timeZone:me.company.timezone}).format(new Date(r.created+'Z')):null)
     return !day||day>=start&&day<=end
   }),actions)
 }
@@ -581,6 +590,12 @@ async function logout(all=false){
 }
 async function boot(){
   if(page==='auth'){
+    ownerKey=new URLSearchParams(location.hash.slice(1)).get('owner')
+    if(ownerKey){
+      history.replaceState(null,'',location.pathname)
+      $('mode').add(new Option('Create your first owner account','owner',true,true))
+      $('mode').disabled=true
+    }
     $('mode').onchange=authForm
     return authForm()
   }

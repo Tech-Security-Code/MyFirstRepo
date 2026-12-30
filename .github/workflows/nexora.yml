@@ -19,7 +19,12 @@ jobs:
       - run: python -m pip check
       - run: python -m scripts.assets
       - run: python -m alembic upgrade head
-      - run: python -m pytest -q
+      - run: python -m pytest -q --junitxml=pytest-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Test-results
+          path: pytest-results.xml
       - run: node --check app/static/js/app.js
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python -m scripts.browser_test
@@ -38,6 +43,10 @@ jobs:
       - run: bash android/build.sh && zip -j Android.zip android/build/Nexora-test.apk
       - uses: actions/upload-artifact@v4
         with:
+          name: Android-client
+          path: android/build/Nexora-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
           name: Android
           path: Android.zip
   windows:
@@ -49,6 +58,10 @@ jobs:
           python-version: '3.12'
       - uses: NuGet/setup-nuget@v2
       - run: ./windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-installer
+          path: build/release/Nexora-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: Windows

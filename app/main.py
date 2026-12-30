@@ -72,6 +72,15 @@ async def invalid(request, exc):
         str(e["loc"][-1]) for e in exc.errors() if e["loc"])},422)
 
 
+@app.get("/health/ready", include_in_schema=False)
+def ready():
+    from app.database import engine
+    from sqlalchemy import text
+    with engine.connect() as connection:
+        connection.execute(text("SELECT id FROM organizations LIMIT 1"))
+    return {"ready": True}
+
+
 @app.get("/", include_in_schema=False)
 def index():
     return RedirectResponse("/dashboard")

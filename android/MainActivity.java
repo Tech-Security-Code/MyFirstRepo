@@ -12,13 +12,14 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 public final class MainActivity extends Activity {
+    private static final String SERVER = "";
     private WebView browser;
     private String origin;
     private ValueCallback<Uri[]> upload;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        origin = getPreferences(MODE_PRIVATE).getString("server", "");
+        origin = SERVER.isEmpty() ? getPreferences(MODE_PRIVATE).getString("server", "") : SERVER;
         if (origin.isEmpty()) selectServer();
         else connect();
     }
