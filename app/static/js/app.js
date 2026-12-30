@@ -422,13 +422,17 @@ async function records(){
     row.append(button(tab==='attendance'?'Check in':'＋ Add',()=>edit(tab),'primary'))
   }
   if(tab==='products'&&me.role!=='Employee')row.append(button('Import CSV',()=>upload('import')))
+  if(['attendance','orders','payments','refunds','movements'].includes(tab))range(content,records)
   if(tab==='orders')row.append(button('＋ New order',cart,'primary'))
   if(['expenses','income','budgets'].includes(tab)){
     range(content,records)
     cards(content,(await api('dashboard?start='+start+'&end='+end)).stats)
   }
   exportsFor(content,tab)
-  table(content,rows.filter(r=>!r.day||r.day>=start&&r.day<=end),actions)
+  table(content,rows.filter(r=>{
+    const day=r.day||(['orders','payments','refunds','movements'].includes(tab)?r.created.slice(0,10):null)
+    return !day||day>=start&&day<=end
+  }),actions)
 }
 function profile(){
   const grid=group(content,'grid')

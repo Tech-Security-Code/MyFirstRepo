@@ -49,7 +49,7 @@ def low(c):
 
 
 @router.get("/dashboard")
-def dashboard(start: date, end: date, c: Context = Depends(current)):
+def dashboard(start: date, end: date, c: Context = Depends(current, scope="function")):
     c.allow("dashboard")
     stats = summary(c, start, end)
     today = c.today()

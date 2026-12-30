@@ -88,7 +88,7 @@ def segments(c):
 
 
 @router.post("/train/{metric}")
-def retrain(metric: str, product: int = 0, c: Context = Depends(current)):
+def retrain(metric: str, product: int = 0, c: Context = Depends(current, scope="function")):
     c.allow("analytics")
     require(metric in ("sales", "expenses", "demand", "segments"), "Unknown model", 422)
     result = segments(c) if metric == "segments" else forecast(c, metric, product)

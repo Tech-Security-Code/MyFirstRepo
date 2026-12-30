@@ -18,7 +18,7 @@ ROLES = {
     "Super Admin": ALL,
     "Admin": ALL.replace(" admin ", " "),
     "Manager": "dashboard employees inventory customers sales analytics reports copilot",
-    "Accountant": "dashboard salary employees finance reports sales customers analytics copilot",
+    "Accountant": "dashboard inventory salary employees finance reports sales customers analytics copilot",
     "Employee": "inventory customers sales copilot",
 }
 
@@ -98,7 +98,7 @@ class Auth(BaseModel):
 
 @router.post("/auth/{action}")
 def auth(action: str, data: Auth, request: Request, response: Response,
-         db: Session = Depends(database)):
+         db: Session = Depends(database, scope="function")):
     email = str(data.email).lower()
     user = db.query(User).filter_by(email=email).with_for_update().first()
     if action in ("register", "reset"):
@@ -162,7 +162,7 @@ def auth(action: str, data: Auth, request: Request, response: Response,
 
 
 @router.get("/me")
-def me(c: Context = Depends(current)):
+def me(c: Context = Depends(current, scope="function")):
     result = dict(name=c.user.name, email=c.user.email, role=c.role.title,
                   rights=sorted(c.rights), csrf=c.session.csrf, company=c.company,
                   preferences=c.user.preferences, today=c.today(), otp=bool(c.user.otp),
@@ -175,7 +175,7 @@ def me(c: Context = Depends(current)):
 
 
 @router.post("/logout")
-def logout(response: Response, all_devices: bool = False, c: Context = Depends(current)):
+def logout(response: Response, all_devices: bool = False, c: Context = Depends(current, scope="function")):
     sessions = c.query(UserSession).filter_by(user=c.user.id)
     if not all_devices:
         sessions = sessions.filter_by(id=c.session.id)

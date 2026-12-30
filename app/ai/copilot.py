@@ -132,7 +132,7 @@ def owned(c, key):
 
 
 @router.get("/chat")
-def history(c: Context = Depends(current)):
+def history(c: Context = Depends(current, scope="function")):
     c.allow("copilot")
     return [{"id": chat.id, "title": chat.title,
              "messages": [{"question": m.question, "answer": m.answer}
@@ -141,7 +141,7 @@ def history(c: Context = Depends(current)):
 
 
 @router.post("/chat")
-def ask(data: Ask, c: Context = Depends(current)):
+def ask(data: Ask, c: Context = Depends(current, scope="function")):
     c.allow("copilot")
     chat = owned(c,data.chat) if data.chat else c.add(
         Conversation, user=c.user.id, title=data.question[:80])
@@ -154,7 +154,7 @@ def ask(data: Ask, c: Context = Depends(current)):
 
 
 @router.post("/chat/{key}")
-def edit_chat(key: int, title: str = "", c: Context = Depends(current)):
+def edit_chat(key: int, title: str = "", c: Context = Depends(current, scope="function")):
     chat = owned(c,key)
     if title.strip():
         chat.title = title[:120]
@@ -165,7 +165,7 @@ def edit_chat(key: int, title: str = "", c: Context = Depends(current)):
 
 
 @router.post("/document")
-def document(file: UploadFile, question: str = Form(max_length=300), c: Context = Depends(current)):
+def document(file: UploadFile, question: str = Form(max_length=300), c: Context = Depends(current, scope="function")):
     from pypdf import PdfReader
     c.allow("copilot")
     raw = file.file.read(2000001)

@@ -15,7 +15,7 @@ class Company(BaseModel):
 
 
 @router.post("/company")
-def company(data: Company, c: Context = Depends(current)):
+def company(data: Company, c: Context = Depends(current, scope="function")):
     c.allow("admin")
     try:
         ZoneInfo(data.timezone)
@@ -28,7 +28,7 @@ def company(data: Company, c: Context = Depends(current)):
 
 
 @router.post("/role/{uid}/{rid}")
-def change_role(uid: int, rid: int, c: Context = Depends(current)):
+def change_role(uid: int, rid: int, c: Context = Depends(current, scope="function")):
     c.allow("roles")
     target = c.get(User,uid)
     role = c.get(Role,rid)
@@ -45,7 +45,7 @@ def change_role(uid: int, rid: int, c: Context = Depends(current)):
 
 
 @router.post("/read/{key}")
-def mark(key: int, c: Context = Depends(current)):
+def mark(key: int, c: Context = Depends(current, scope="function")):
     query = c.query(Notification).filter_by(user=c.user.id)
     if key:
         query = query.filter_by(id=key)
@@ -62,7 +62,7 @@ class Security(BaseModel):
 
 @router.post("/security/{action}")
 def security(action: Literal["prepare","enable","disable","deactivate","password"],
-             data: Security, c: Context = Depends(current)):
+             data: Security, c: Context = Depends(current, scope="function")):
     u = c.user
     require(matches(u,data.password,data.otp), "Check current credentials")
     if action=="prepare":
@@ -94,7 +94,7 @@ class Profile(BaseModel):
 
 
 @router.post("/profile")
-def profile(data: Profile, c: Context = Depends(current)):
+def profile(data: Profile, c: Context = Depends(current, scope="function")):
     c.user.name = data.name
     c.user.preferences = data.model_dump()
     c.audit("Updated profile")

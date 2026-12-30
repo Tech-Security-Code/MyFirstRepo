@@ -77,7 +77,7 @@ def records(c, kind):
 
 
 @router.get("/data/{kind}")
-def read(kind: str, c: Context = Depends(current)):
+def read(kind: str, c: Context = Depends(current, scope="function")):
     return records(c, kind)
 
 
@@ -120,6 +120,8 @@ def clean(c, model, fields, data):
                     value = str(value).strip()
                     require(len(value) <= 450 and (value or field not in
                             ("name", "sku", "reason", "category")), "Invalid " + field, 422)
+                    if field == "sku":
+                        require(value.isascii() and len(value)<=40, "SKU must be ASCII, max 40", 422)
                     if field == "email" and value:
                         value = str(TypeAdapter(EmailStr).validate_python(value))
         except (ValueError, TypeError, ValidationError):
@@ -129,7 +131,7 @@ def clean(c, model, fields, data):
 
 
 @router.post("/data/{kind}")
-def save(kind: str, data: dict, key: int | None = None, c: Context = Depends(current)):
+def save(kind: str, data: dict, key: int | None = None, c: Context = Depends(current, scope="function")):
     model, fields = table(c, kind)
     require(fields and (c.role.title != "Employee" or model == Customer))
     values = clean(c, model, fields, data)
@@ -160,7 +162,7 @@ def save(kind: str, data: dict, key: int | None = None, c: Context = Depends(cur
 
 
 @router.post("/action/{kind}/{key}/{action}")
-def change(kind: str, key: int, action: str, c: Context = Depends(current)):
+def change(kind: str, key: int, action: str, c: Context = Depends(current, scope="function")):
     model, _ = table(c, kind)
     row = c.get(model, key)
     if model == UserSession and action == "Revoke":
@@ -183,7 +185,7 @@ def change(kind: str, key: int, action: str, c: Context = Depends(current)):
 
 
 @router.post("/import")
-def import_csv(file: UploadFile, c: Context = Depends(current)):
+def import_csv(file: UploadFile, c: Context = Depends(current, scope="function")):
     c.allow("inventory")
     require(c.role.title != "Employee")
     raw = file.file.read(1000001)
@@ -204,7 +206,7 @@ def import_csv(file: UploadFile, c: Context = Depends(current)):
 
 
 @router.post("/photo/{kind}/{key}")
-def photo(kind: str, key: int, file: UploadFile, c: Context = Depends(current)):
+def photo(kind: str, key: int, file: UploadFile, c: Context = Depends(current, scope="function")):
     require(kind in ("employees", "products") and c.role.title != "Employee")
     model, _ = table(c, kind)
     row = c.get(model, key)
@@ -225,7 +227,7 @@ def photo(kind: str, key: int, file: UploadFile, c: Context = Depends(current)):
 
 
 @router.get("/photo/{kind}/{key}")
-def view_photo(kind: str, key: int, c: Context = Depends(current)):
+def view_photo(kind: str, key: int, c: Context = Depends(current, scope="function")):
     from fastapi import Response
     require(kind in ("employees", "products"))
     row = c.get(table(c, kind)[0], key)

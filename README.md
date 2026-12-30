@@ -64,3 +64,9 @@ Android is an HTTPS client. Build with bash android/build.sh on Linux with JDK 1
 - For an unavailable provider see docs/architecture.md. For release limitations see docs/status.md.
 
 [मराठी मार्गदर्शक](docs/Marathi.md) · [Interview practice](docs/interview.md) · [Architecture and API](docs/architecture.md)
+
+## Optional background tasks and offline backup
+
+Run one separate python -m scripts.scheduler process with the same database settings for monthly recurring expenses and daily payment reminders. Set EMAIL_REPORTS=1 to email the owner yesterday's summary. A recurring entry generates monthly copies, including missed months. Reverse the original to stop future postings. Do not mark copies as recurring. The scheduler uses server-side environment variables.
+
+For a single-organization local SQLite installation on Python 3.12, stop the web app and scheduler before using python -m scripts.backup save ledger.nx. Protect private/backup.key separately from encrypted archives. Losing the key prevents restoration. Use python -m scripts.backup restore ledger.nx only on the same organization, after checking the backup in a separate test environment. Enter owner credentials and confirm RESTORE. This replaces all data including authentication state, revokes sessions and writes a pre-restore snapshot. This in-memory implementation is for small databases. Use managed backups for PostgreSQL.

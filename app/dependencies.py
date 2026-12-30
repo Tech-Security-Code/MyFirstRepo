@@ -63,7 +63,7 @@ class Context:
             self.add(Notification, user=uid, message=message[:490])
 
 
-def current(request: Request, db: Session = Depends(database)):
+def current(request: Request, db: Session = Depends(database, scope="function")):
     key = digest(request.cookies.get("sid", ""))
     session = db.query(UserSession).filter_by(token=key).first()
     require(session and session.expires > now(), "Please sign in", 401)

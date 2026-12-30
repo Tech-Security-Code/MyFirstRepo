@@ -65,3 +65,5 @@ header button{padding:9px}
 .cards strong{font-size:18px}
 }
 @media print{header,aside,button,#float,#tabs{display:none}main{margin:0}.panel{overflow:visible}}
+
+[hidden]{display:none!important}

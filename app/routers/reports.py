@@ -62,7 +62,7 @@ def download(kind, fmt, rows):
 
 
 @router.get("/reports/{kind}/{fmt}")
-def report(kind: str, fmt: str, start: date, end: date, c: Context = Depends(current)):
+def report(kind: str, fmt: str, start: date, end: date, c: Context = Depends(current, scope="function")):
     require(start <= end, "Invalid period", 422)
     if kind in ("summary","comparison"):
         c.allow("dashboard")
@@ -79,7 +79,7 @@ def report(kind: str, fmt: str, start: date, end: date, c: Context = Depends(cur
 
 
 @router.get("/invoice/{key}")
-def invoice(key: int, c: Context = Depends(current)):
+def invoice(key: int, c: Context = Depends(current, scope="function")):
     c.allow("sales")
     o = c.get(Order,key)
     inv = c.query(Invoice).filter_by(sale=key).one()
@@ -93,7 +93,7 @@ def invoice(key: int, c: Context = Depends(current)):
 
 
 @router.get("/salary/{key}")
-def slip(key: int, c: Context = Depends(current)):
+def slip(key: int, c: Context = Depends(current, scope="function")):
     c.allow("salary")
     s = c.get(Salary,key)
     return download("salary","pdf",[{"employee": c.get(Employee,s.employee).name,
@@ -101,7 +101,7 @@ def slip(key: int, c: Context = Depends(current)):
 
 
 @router.get("/barcode/{key}")
-def barcode(key: int, c: Context = Depends(current)):
+def barcode(key: int, c: Context = Depends(current, scope="function")):
     c.allow("inventory")
     sku = c.get(Product,key).sku
     require(sku.isascii() and len(sku)<=40, "Use an ASCII SKU up to 40 characters", 422)

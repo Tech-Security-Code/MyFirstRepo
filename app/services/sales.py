@@ -56,7 +56,7 @@ def move(c, pid, delta, reason, restore=False):
 
 
 @router.post("/stock/{pid}")
-def stock(pid: int, data: Movement, c: Context = Depends(current)):
+def stock(pid: int, data: Movement, c: Context = Depends(current, scope="function")):
     c.allow("inventory")
     require(c.role.title != "Employee")
     product = move(c, pid, data.delta, data.reason)
@@ -65,7 +65,7 @@ def stock(pid: int, data: Movement, c: Context = Depends(current)):
 
 
 @router.post("/orders")
-def checkout(data: Cart, c: Context = Depends(current)):
+def checkout(data: Cart, c: Context = Depends(current, scope="function")):
     c.allow("sales")
     key = str(data.request_id)
     existing = c.query(Order).filter_by(request_id=key).first()
@@ -105,7 +105,7 @@ class Receipt(BaseModel):
 
 
 @router.post("/orders/{key}/pay")
-def payment(key: int, data: Receipt, c: Context = Depends(current)):
+def payment(key: int, data: Receipt, c: Context = Depends(current, scope="function")):
     c.allow("sales")
     require(data.amount > 0, "Enter a positive amount", 422)
     change = c.db.execute(update(Order).where(
@@ -122,7 +122,7 @@ def payment(key: int, data: Receipt, c: Context = Depends(current)):
 
 
 @router.post("/orders/{key}/return")
-def reverse(key: int, reason: Literal["Cancelled", "Returned"], c: Context = Depends(current)):
+def reverse(key: int, reason: Literal["Cancelled", "Returned"], c: Context = Depends(current, scope="function")):
     c.allow("sales")
     require(c.role.title != "Employee")
     changed = c.db.execute(update(Order).where(

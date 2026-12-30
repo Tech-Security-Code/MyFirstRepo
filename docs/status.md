@@ -11,10 +11,10 @@ Source review only. No verified deployment, executable, APK, passing Python test
 | Inventory | Movements, SKU, image, barcode, import, valuation | No costing layers, one current purchase cost |
 | CRM | Contacts, spending, dues, loyalty points and history | Segmentation available from analytics |
 | Sales | Server totals, deduplication key, payments, invoices and full reversals | No partial item returns, payment gateway or statutory invoice compliance |
-| Finance | Entries, edits, reversal, budget limits, cash flow | Recurring flag alone does not schedule charges. Annual periods can be reviewed separately |
+| Finance | Entries, edits, reversal, budget limits, cash flow | Monthly recurrences require the separate scheduler. Annual periods can be reviewed separately |
 | Analytics | Ridge and baseline, MAE/RMSE, demand, K-means, outliers | Needs history. Model selection uses the displayed validation period. No independent final test set |
-| Reports | Downloads, in-app alerts and read state | No scheduled email delivery. PDF uses Latin fonts. XLSX exports text cells |
-| Settings | Company, tax, timezone, language preference, profile, roles and sessions | No logo, avatar, custom permission editor or web database restore. Provider set on server |
+| Reports | Downloads, in-app alerts and read state | Daily owner email requires the scheduler. PDF uses Latin fonts. XLSX exports text cells |
+| Settings | Company, tax, timezone, language preference, profile, roles and sessions | No logo, avatar, custom permission editor or web database restore. Offline single-organization SQLite restore available. Provider set on server |
 | Packaging | Build scripts, launchers, workflow and Docker | Android requires reachable HTTPS backend. No free hosting guarantee |
 
 ## Release checklist
