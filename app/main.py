@@ -16,7 +16,30 @@ from app.services import metrics, sales
 from app.ai import copilot
 from app.ml import forecast
 
-app = FastAPI(title="Nexora AI", version="0.1.0", redoc_url=None)
+from contextlib import asynccontextmanager
+import os
+
+
+@asynccontextmanager
+async def lifespan(application):
+    # The free service runs one process. Catch up when the instance wakes up.
+    scheduler = None
+    if PROD and os.getenv("RENDER")=="true":
+        from apscheduler.schedulers.background import BackgroundScheduler
+        from scripts.scheduler import daily
+        from datetime import datetime, timezone
+        scheduler = BackgroundScheduler(timezone="UTC")
+        scheduler.add_job(daily,"interval",hours=1,next_run_time=datetime.now(timezone.utc),
+                          max_instances=1,coalesce=True)
+        scheduler.start()
+    try:
+        yield
+    finally:
+        if scheduler:
+            scheduler.shutdown(wait=False)
+
+
+app = FastAPI(lifespan=lifespan, title="Nexora AI", version="0.1.0", redoc_url=None)
 root = Path(__file__).parent
 templates = Jinja2Templates(directory=str(root/"templates"))
 app.mount("/static", StaticFiles(directory=str(root/"static")), name="static")
@@ -78,6 +101,8 @@ def release(filename: str):
     kinds = {"Nexora-Setup.exe":"application/octet-stream",
              "Nexora.apk":"application/vnd.android.package-archive",
              "SHA256SUMS.txt":"text/plain"}
+    for archive in ("Windows","Android","Website","Hosting","Nexora-AI"):
+        kinds[archive+".zip"] = "application/zip"
     path = root.parent/"releases"/filename
     if filename not in kinds or not path.is_file():
         return JSONResponse({"detail":"No such release"},404)

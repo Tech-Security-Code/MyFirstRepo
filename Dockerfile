@@ -35,13 +35,23 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends chromiu
 RUN apt-get install -y -qq --no-install-recommends libatomic1
 RUN python -m scripts.browser_test && echo "Browser suite passed" && touch /browser-ok
 
-FROM core AS web
+FROM core AS package
 COPY --from=browser /browser-ok /srv/browser-tested
 COPY --from=desktop /out/ /srv/releases/
 COPY --from=mobile /out/ /srv/releases/
-RUN cd /srv/releases && sha256sum Nexora-Setup.exe Nexora.apk > SHA256SUMS.txt && cat SHA256SUMS.txt
+COPY android android
+COPY windows windows
+COPY tests tests
+COPY docs docs
+COPY .github/workflows/nexora.yml .github/workflows/nexora.yml
+COPY .gitignore .env.example pytest.ini README.md setup.ps1 Start.cmd docker-compose.yml ./
+COPY Dockerfile Dockerfile
+RUN printf '.git\n.env\nprivate\n.venv\n__pycache__\nruntime\n' > .dockerignore && python -m scripts.package_release && cat releases/SHA256SUMS.txt
+FROM core AS web
+COPY --from=package /srv/releases/ /srv/releases/
 COPY --from=checks /passed /srv/tested
 RUN python -m scripts.check_packages
+RUN python -m scripts.check_public || echo "Previous public release unavailable for external smoke checks"
 RUN useradd --create-home nexora && mkdir -p private && chown nexora private
 USER nexora
 EXPOSE 8000

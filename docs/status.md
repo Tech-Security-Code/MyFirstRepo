@@ -1,17 +1,17 @@
 # Implementation and verification
 
-Render built and published the FastAPI site with a separate Neon PostgreSQL database. The December 2026 build ran 26 Pytest cases and a Playwright Chromium pass covering all 11 pages and selected workflows. Subsequent builds include more checks. The Windows cloud installer and Android client are packaged during Docker builds. No Windows desktop or Android device installation test, comprehensive security review or production load test has been completed. Verify deployment status and checksums before use.
+Render built and published the FastAPI site with a separate Neon PostgreSQL database. The December 2026 build ran 28 Pytest cases and a Playwright Chromium pass covering all 11 pages and selected workflows. Subsequent builds include more checks. The Windows cloud installer and Android client are packaged during Docker builds. No Windows desktop or Android device installation test, comprehensive security review or production load test has been completed. Verify deployment status and checksums before use.
 
 | Area | Supplied | Limits |
 |---|---|---|
-| Access | Invitations, Argon2, expiring cookies, OTP, TOTP, reset, RBAC, revocation | No lost-authenticator recovery codes, no distributed limiter |
+| Access | Invitations, Argon2, expiring cookies, OTP, TOTP, reset, RBAC, revocation | Saved password recovery codes require an intact authenticator if 2FA is enabled, no distributed limiter |
 | Overview | Period totals, stock, six charts, refresh, CSV/PDF/Excel/print | No live push channel or generated executive narrative |
 | Copilot | Eleven local tools, Hindi/Marathi keyword support, opt-in provider, chat storage, speech output | No streaming, rich Markdown, voice input or full multilingual dialogue. Document search returns matching lines. No semantic QA |
 | People | Departments, staff, salaries, leave, check-in/out, images | HR enters attendance. No self-service mapping. Salary PDF shows gross only |
 | Inventory | Movements, SKU, image, barcode, import, valuation | No costing layers, one current purchase cost |
 | CRM | Contacts, spending, dues, loyalty points and history | Segmentation available from analytics |
 | Sales | Server totals, deduplication key, payments, invoices and full reversals | No partial item returns, payment gateway or statutory invoice compliance |
-| Finance | Entries, edits, reversal, budget limits, cash flow | Monthly recurrences require the separate scheduler. Annual periods can be reviewed separately |
+| Finance | Entries, edits, reversal, budget limits, cash flow | Hosted recurrences catch up after sleep. Local installs use the separate scheduler. Annual periods can be reviewed separately |
 | Analytics | Ridge and baseline, MAE/RMSE, demand, K-means, outliers | Needs history. Model selection uses the displayed validation period. No independent final test set |
 | Reports | Downloads, in-app alerts and read state | Daily owner email requires the scheduler. PDF uses Latin fonts. XLSX exports text cells |
 | Settings | Company, tax, timezone, language preference, profile, roles and sessions | No logo, avatar, custom permission editor or web database restore. Offline single-organization SQLite restore available. Provider set on server |

@@ -21,5 +21,8 @@ with TestClient(app) as client:
             with ZipFile(BytesIO(response.content)) as apk:
                 assert apk.testzip() is None
                 assert {"classes.dex","AndroidManifest.xml"} <= set(apk.namelist())
+        elif name.endswith(".zip"):
+            with ZipFile(BytesIO(response.content)) as archive:
+                assert archive.testzip() is None
         print("Verified HTTP download",name,len(response.content),"bytes")
     assert client.get("/download/private.db").status_code==404
