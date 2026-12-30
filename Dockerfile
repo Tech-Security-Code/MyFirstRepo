@@ -32,6 +32,7 @@ RUN python -m pytest -q --disable-warnings --tb=short && touch /passed
 FROM checks AS browser
 ENV CHROMIUM_PATH=/usr/bin/chromium
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends chromium && pip install playwright
+RUN apt-get install -y -qq --no-install-recommends libatomic1
 RUN python -m scripts.browser_test && echo "Browser suite passed" && touch /browser-ok
 
 FROM core AS web
