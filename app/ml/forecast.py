@@ -23,7 +23,7 @@ def train(points, today):
     series = series.reindex(pd.date_range(series.index[0], cutoff, freq="MS", inclusive="left"),
                             fill_value=0)
     y = series.to_numpy(dtype=float)
-    result = {"months": series.strftime("%Y-%m").tolist(), "actual": y.tolist(),
+    result = {"months": series.index.strftime("%Y-%m").tolist(), "actual": y.tolist(),
               "trained": str(now()), "note": "Missing months count as zero. Estimates exclude seasonality and unexpected changes."}
     if len(y) < 8:
         return dict(result, warning="Need at least eight completed calendar months")
