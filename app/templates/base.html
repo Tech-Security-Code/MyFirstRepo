@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/static/nexora.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" href="/static/nexora.svg">
+<title>{{ pages[page] }} · Nexora AI</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/vendor/bootstrap-utilities.min.css">
+<script defer src="/static/vendor/chart.umd.js"></script>
+<script defer src="/static/vendor/lucide.min.js"></script>
+<script defer src="/static/js/app.js"></script>
+</head>
+<body class="min-vh-100" data-page="{{page}}">
+{% if page != 'auth' %}
+<aside>
+<a class="brand" href="/dashboard"><b>∿</b> NEXORA <em>AI</em></a>
+<small>WORKSPACE</small>
+<nav>{% for key,title in pages.items() if key != "auth" %}
+<a href="/{{key}}" data-nav="{{key}}" class="{{'selected' if page==key else ''}}">{{title}}</a>
+{% endfor %}</nav>
+<footer>Intelligent business<br>management & automation</footer>
+</aside>
+<main>
+<header>
+<button id="menu" aria-label="Toggle navigation">☰</button>
+<input id="search" placeholder="Search workspace   /" aria-label="Search workspace">
+<button id="theme" aria-label="Toggle theme">◐</button>
+<button id="bell">Alerts</button>
+<button id="account">Profile</button>
+</header>
+<section>
+<small id="crumb">Workspace / {{pages[page]}}</small>
+<h1>{{pages[page]}}</h1>
+<div id="tabs"></div>
+<div id="content" class="loading"></div>
+</section>
+</main>
+<a id="float" href="/assistant">✦ Copilot</a>
+{% else %}
+{% block auth %}{% endblock %}
+{% endif %}
+<dialog id="modal"></dialog>
+<div role="status" id="toast" hidden></div>
+</body>
+</html>

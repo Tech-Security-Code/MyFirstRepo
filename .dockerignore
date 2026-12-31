@@ -1,0 +1,6 @@
+.git
+.env
+private
+.venv
+__pycache__
+runtime
